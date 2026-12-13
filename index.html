@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bandhan Bank Enterprise QACoE Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-full flex flex-col font-sans text-slate-800 antialiased selection:bg-red-500 selection:text-white">
+
+  <!-- Top Banner: Regulatory & System Status -->
+  <header class="bg-bank-primary text-white border-b border-bank-hover sticky top-0 z-50 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Bank Identity -->
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded bg-bank-accent flex items-center justify-center font-extrabold text-white text-lg tracking-wider shadow-inner">
+            BB
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="font-bold text-base tracking-tight text-white">Bandhan Bank</span>
+              <span class="text-[11px] font-semibold bg-red-950 text-red-300 border border-red-700/60 px-1.5 py-0.5 rounded">QACoE Core</span>
+            </div>
+            <p class="text-xs text-slate-300 hidden sm:block">BOT Quality & Regulatory Release Governance</p>
+          </div>
+        </div>
+
+        <!-- Middle: Escalation & Environment Status -->
+        <div class="hidden md:flex items-center space-x-6">
+          <div class="flex items-center space-x-2 bg-slate-900/60 border border-slate-700/70 px-3 py-1.5 rounded-md text-xs">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+            </span>
+            <span class="text-slate-200 font-medium">RBI Compliance Window:</span>
+            <span class="text-emerald-400 font-mono font-semibold">&lt; 4hr Audit SLA</span>
+          </div>
+
+          <div class="flex items-center space-x-2 bg-red-950/50 border border-red-800/80 px-3 py-1.5 rounded-md text-xs text-red-200" id="global-sla-badge">
+            <span class="font-semibold">Sev-1 Breaches:</span>
+            <span class="bg-red-600 text-white font-bold px-1.5 py-0.5 rounded text-[11px]" id="global-sla-count">1 Active</span>
+          </div>
+        </div>
+
+        <!-- Right: Persona Switcher & User Profile -->
+        <div class="flex items-center space-x-3">
+          <div class="relative">
+            <label for="user-role-select" class="sr-only">Switch Persona</label>
+            <select id="user-role-select" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-md px-2.5 py-1.5 pr-7 focus:ring-2 focus:ring-red-500 focus:outline-none cursor-pointer">
+              <option value="sponsor">Avijit Saha (QA Director)</option>
+              <option value="lead" selected>Priyanka Nair (QACoE Lead)</option>
+              <option value="auditor">Rajesh Sen (RBI Audit Officer)</option>
+            </select>
+          </div>
+          <button id="mobile-nav-toggle" class="md:hidden p-2 rounded-md text-slate-200 hover:text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-white" aria-label="Toggle menu">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Navigation Bar (Segmented Tabs) -->
+    <nav class="bg-bank-secondary text-slate-200 border-t border-slate-700/50 hidden md:block" aria-label="Primary Studio Navigation">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1">
+        <button class="nav-tab active flex items-center space-x-2 py-3 px-4 text-xs font-semibold uppercase tracking-wider border-b-2 border-transparent transition-all duration-150" data-target="screen-exec-dashboard">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span>1. Command Center</span>
+        </button>
+        <button class="nav-tab flex items-center space-x-2 py-3 px-4 text-xs font-semibold uppercase tracking-wider border-b-2 border-transparent transition-all duration-150" data-target="screen-traceability-matrix">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>2. Traceability Studio</span>
+        </button>
+        <button class="nav-tab flex items-center space-x-2 py-3 px-4 text-xs font-semibold uppercase tracking-wider border-b-2 border-transparent transition-all duration-150" data-target="screen-quality-gates">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          <span>3. Quality Gate Board</span>
+        </button>
+        <button class="nav-tab flex items-center space-x-2 py-3 px-4 text-xs font-semibold uppercase tracking-wider border-b-2 border-transparent transition-all duration-150" data-target="screen-audit-vault">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          <span>4. Audit Evidence Vault</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav-menu" class="hidden md:hidden bg-bank-secondary border-t border-slate-700 px-4 pt-2 pb-3 space-y-1">
+      <button class="mobile-tab block w-full text-left py-2 px-3 text-sm font-medium rounded-md text-white bg-slate-800" data-target="screen-exec-dashboard">1. Command Center</button>
+      <button class="mobile-tab block w-full text-left py-2 px-3 text-sm font-medium rounded-md text-slate-300 hover:text-white" data-target="screen-traceability-matrix">2. Traceability Studio</button>
+      <button class="mobile-tab block w-full text-left py-2 px-3 text-sm font-medium rounded-md text-slate-300 hover:text-white" data-target="screen-quality-gates">3. Quality Gate Board</button>
+      <button class="mobile-tab block w-full text-left py-2 px-3 text-sm font-medium rounded-md text-slate-300 hover:text-white" data-target="screen-audit-vault">4. Audit Evidence Vault</button>
+    </div>
+  </header>
+
+  <!-- Live SLA Alerts Ribbon -->
+  <div id="sla-alert-banner" class="bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900 flex items-center justify-between" role="alert" aria-live="polite">
+    <div class="max-w-7xl mx-auto w-full flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+        <span class="font-bold">Active SLA Monitor:</span>
+        <span>Defect <strong class="text-red-700">DEF-8812</strong> (UPI Switch 504) initial response timer expired 1 min ago. Escalate to Squad Lead!</span>
+      </div>
+      <button class="text-amber-800 font-semibold underline text-xs hover:text-amber-950" onclick="document.querySelector('[data-target=screen-exec-dashboard]').click();">View Triage</button>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-8">
+
+    <!-- ======================================================== -->
+    <!-- SCREEN 1: Enterprise Quality & Release Command Center -->
+    <!-- ======================================================== -->
+    <section id="screen-exec-dashboard" class="screen-view active space-y-6" aria-labelledby="screen-1-heading">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <h1 id="screen-1-heading" class="text-slate-900 font-bold tracking-tight">Enterprise Quality Command Center</h1>
+          <p class="text-slate-600 mt-1">Unified Release Health, Defect SLA Compliance & 36-Month BOT Progression.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="btn-quick-log-defect" class="inline-flex items-center space-x-1.5 px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-md shadow-sm transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span>Log Critical Defect</span>
+          </button>
+          <button id="btn-export-exec-summary" class="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-medium rounded-md shadow-sm transition-colors">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>Export Executive Summary</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Metric Bento Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Card 1 -->
+        <div class="bg-white rounded-lg p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Enterprise Quality Score</p>
+              <h2 class="mt-2 font-extrabold text-slate-900 tracking-tight">94.2%</h2>
+            </div>
+            <span class="p-2 bg-emerald-50 text-emerald-700 rounded-md border border-emerald-200">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+          </div>
+          <div class="mt-3 flex items-center text-xs text-emerald-600 font-medium">
+            <span>+1.8% from previous release cycle</span>
+          </div>
+          <div class="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div class="bg-emerald-500 h-full rounded-full" style="width: 94.2%"></div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="bg-white rounded-lg p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">BOT Automation (Yr 2)</p>
+              <h2 class="mt-2 font-extrabold text-slate-900 tracking-tight" id="bot-metric-actual">68.4%</h2>
+            </div>
+            <span class="p-2 bg-blue-50 text-blue-700 rounded-md border border-blue-200">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </span>
+          </div>
+          <div class="mt-3 flex items-center text-xs text-blue-700 font-medium" id="bot-badge-target">
+            <span>Contractual Target: <strong>65.0%</strong> (+3.4% ahead)</span>
+          </div>
+          <div class="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div class="bg-blue-600 h-full rounded-full" style="width: 68.4%"></div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="bg-white rounded-lg p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Sev-1/2 Blockers</p>
+              <h2 class="mt-2 font-extrabold text-red-600 tracking-tight" id="exec-blocker-count">1 Blocker</h2>
+            </div>
+            <span class="p-2 bg-red-50 text-red-700 rounded-md border border-red-200">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </span>
+          </div>
+          <div class="mt-3 flex items-center text-xs text-red-600 font-semibold">
+            <span id="sla-violation-indicator">1 Defect breached 30m triage SLA</span>
+          </div>
+          <div class="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div class="bg-red-500 h-full rounded-full" style="width: 45%"></div>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="bg-white rounded-lg p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Knowledge Transfer (KT)</p>
+              <h2 class="mt-2 font-extrabold text-slate-900 tracking-tight" id="bot-kt-index">82.1%</h2>
+            </div>
+            <span class="p-2 bg-amber-50 text-amber-700 rounded-md border border-amber-200">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            </span>
+          </div>
+          <div class="mt-3 flex items-center text-xs text-amber-700 font-semibold" id="kt-warning-banner">
+            <span>Action Req: Core squad below 85% target</span>
+          </div>
+          <div class="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div class="bg-amber-500 h-full rounded-full" style="width: 82.1%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Tier 1 Release Health Strip -->
+      <div class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-slate-900">Active Release Pipeline: REL-2025-UPI-4.0</h3>
+            <p class="text-xs text-slate-500">Tier 1 Mission Critical · Category A (RBI Mandated Interoperability Update)</p>
+          </div>
+          <div class="flex items-center space-x-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">SIT Exit Passed</span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">Gate 5 In-Review</span>
+          </div>
+        </div>
+
+        <!-- 6-Gate Visual Indicator -->
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-2 text-center text-xs pt-2">
+          <div class="p-3 bg-emerald-50 border border-emerald-200 rounded text-emerald-900">
+            <div class="font-bold">Gate 1: BRD Quality</div>
+            <div class="text-[11px] text-emerald-700 mt-1">✓ Approved (100%)</div>
+          </div>
+          <div class="p-3 bg-emerald-50 border border-emerald-200 rounded text-emerald-900">
+            <div class="font-bold">Gate 2: Test Readiness</div>
+            <div class="text-[11px] text-emerald-700 mt-1">✓ Approved (100%)</div>
+          </div>
+          <div class="p-3 bg-emerald-50 border border-emerald-200 rounded text-emerald-900">
+            <div class="font-bold">Gate 3: SIT Exit</div>
+            <div class="text-[11px] text-emerald-700 mt-1">✓ Approved (99.2%)</div>
+          </div>
+          <div class="p-3 bg-emerald-50 border border-emerald-200 rounded text-emerald-900">
+            <div class="font-bold">Gate 4: UAT Readiness</div>
+            <div class="text-[11px] text-emerald-700 mt-1">✓ Approved (Sign-off)</div>
+          </div>
+          <div class="p-3 bg-blue-50 border-2 border-blue-500 rounded text-blue-900 shadow-sm">
+            <div class="font-bold">Gate 5: Release Ready</div>
+            <div class="text-[11px] text-blue-700 mt-1 font-semibold">Pending Sponsor PIN</div>
+          </div>
+          <div class="p-3 bg-slate-50 border border-slate-200 rounded text-slate-400">
+            <div class="font-bold">Gate 6: Post-Prod Smoke</div>
+            <div class="text-[11px] text-slate-400 mt-1">T-minus 2hr Deploy</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Split Section: SLA Defect Ticker & BOT Phase Matrix -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left 2 cols: Critical Defect Count & SLA Breaches -->
+        <div class="lg:col-span-2 bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <div class="flex items-center space-x-2">
+              <h3 class="font-bold text-slate-900">Critical Defect SLA Monitor</h3>
+              <span class="px-2 py-0.5 text-[11px] font-bold rounded bg-red-100 text-red-800">Live Countdown</span>
+            </div>
+            <span class="text-xs text-slate-500">Sev-1 (30m Target) · Sev-2 (4h Target)</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-left text-xs" id="defect-table">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 font-semibold">
+                  <th class="py-2.5 px-3">Defect ID</th>
+                  <th class="py-2.5 px-3">Severity</th>
+                  <th class="py-2.5 px-3">Summary</th>
+                  <th class="py-2.5 px-3">Domain</th>
+                  <th class="py-2.5 px-3">SLA Time Remaining</th>
+                  <th class="py-2.5 px-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700" id="defect-list-tbody">
+                <tr class="hover:bg-slate-50 transition-colors bg-red-50/50">
+                  <td class="py-3 px-3 font-mono font-bold text-slate-900">DEF-8812</td>
+                  <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-600 text-white">Sev-1 Critical</span></td>
+                  <td class="py-3 px-3 font-medium">NPCI Switch 504 Gateway Timeout during UPI 2.0 P2M settlement load</td>
+                  <td class="py-3 px-3">Payments</td>
+                  <td class="py-3 px-3"><span class="sla-badge-breached px-2 py-1 rounded text-white font-bold text-[11px]">SLA BREACHED (+1m)</span></td>
+                  <td class="py-3 px-3 text-right">
+                    <button class="px-2 py-1 bg-white border border-slate-300 rounded text-[11px] font-semibold text-slate-700 hover:bg-slate-100" onclick="alert('DEF-8812 Escalation notice dispatched to Payments Squad Lead and Head of Engineering via SMS/Webhook.')">Escalate</button>
+                  </td>
+                </tr>
+                <tr class="hover:bg-slate-50 transition-colors">
+                  <td class="py-3 px-3 font-mono font-bold text-slate-900">DEF-8809</td>
+                  <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-600 text-white">Sev-2 High</span></td>
+                  <td class="py-3 px-3 font-medium">Aadhaar e-KYC biometric assertion XML timeout under simulated latency</td>
+                  <td class="py-3 px-3">Retail Assets</td>
+                  <td class="py-3 px-3 font-mono text-emerald-700 font-semibold">2h 45m left</td>
+                  <td class="py-3 px-3 text-right">
+                    <button class="px-2 py-1 bg-white border border-slate-300 rounded text-[11px] font-semibold text-slate-700 hover:bg-slate-100" onclick="alert('DEF-8809 assigned to Onboarding Squad Lead.')">Assign</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right 1 col: BOT 36-Month Milestone Progression -->
+        <div class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4">
+          <h3 class="font-bold text-slate-900">36-Month BOT Progression</h3>
+          <p class="text-xs text-slate-500">Build (M1-12) → Operate (M13-24) → Transfer (M25-36)</p>
+          
+          <div class="space-y-3 pt-2 text-xs">
+            <div>
+              <div class="flex justify-between font-medium mb-1">
+                <span>Year 1: Foundation (Target 40%)</span>
+                <span class="text-emerald-600 font-bold">46.2% ✓ Achieved</span>
+              </div>
+              <div class="w-full bg-slate-100 h-2 rounded-full">
+                <div class="bg-emerald-500 h-2 rounded-full" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between font-medium mb-1">
+                <span>Year 2: Scale & Operate (Target 65%)</span>
+                <span class="text-blue-600 font-bold">68.4% (In Progress)</span>
+              </div>
+              <div class="w-full bg-slate-100 h-2 rounded-full">
+                <div class="bg-blue-600 h-2 rounded-full" style="width: 82%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between font-medium mb-1">
+                <span>Year 3: Bank Transfer (Target 85%)</span>
+                <span class="text-slate-400 font-bold">Pending Yr 3</span>
+              </div>
+              <div class="w-full bg-slate-100 h-2 rounded-full">
+                <div class="bg-slate-300 h-2 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 bg-slate-50 rounded-md border border-slate-200 text-xs space-y-1.5 mt-4">
+            <div class="font-semibold text-slate-800">Domain Automation Split:</div>
+            <div class="flex justify-between text-slate-600"><span>Payments Engine:</span><span class="font-bold text-slate-800">74%</span></div>
+            <div class="flex justify-between text-slate-600"><span>Retail Lending:</span><span class="font-bold text-slate-800">69%</span></div>
+            <div class="flex justify-between text-slate-600"><span>Core CBS & Accounts:</span><span class="font-bold text-amber-700">62% (Warning)</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- SCREEN 2: Bidirectional Requirement Traceability Studio -->
+    <!-- ======================================================== -->
+    <section id="screen-traceability-matrix" class="screen-view space-y-6 hidden" aria-labelledby="screen-2-heading">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <h1 id="screen-2-heading" class="text-slate-900 font-bold tracking-tight">Bidirectional Requirement Traceability Studio</h1>
+          <p class="text-slate-600 mt-1">Requirement → Test Scenarios → Automated Runs → Defects → Release Smoke Dossier.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="btn-open-ingest-modal" class="inline-flex items-center space-x-1.5 px-4 py-2 bg-bank-primary hover:bg-bank-hover text-white text-xs font-semibold rounded-md shadow-sm transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+            <span>Ingest BRD / FSD Document</span>
+          </button>
+          <button id="btn-export-traceability-matrix" class="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-medium rounded-md shadow-sm transition-colors">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>Generate Audit Traceability Matrix (PDF)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Coverage Gap Alert Banner -->
+      <div id="coverage-gap-banner" class="p-4 rounded-lg bg-amber-50 border border-amber-300 flex items-start space-x-3" role="alert">
+        <svg class="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <div class="flex-1">
+          <h4 class="text-xs font-bold text-amber-900">Requirement Coverage Alert</h4>
+          <p class="text-xs text-amber-800 mt-0.5">3 Tier-1 Requirements have zero automated verification coverage. RBI Section 15A Quality Policy prohibits release gating with unmapped requirements.</p>
+        </div>
+        <button id="btn-filter-gaps" class="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded text-xs font-semibold whitespace-nowrap">Filter Gaps Only</button>
+      </div>
+
+      <!-- Filter Toolbars -->
+      <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between text-xs">
+        <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+          <div class="relative w-full sm:w-64">
+            <input type="text" id="traceability-search" placeholder="Search Req ID, BRD, or API..." class="w-full bg-slate-50 border border-slate-300 rounded px-3 py-2 text-xs focus:ring-2 focus:ring-bank-secondary focus:outline-none">
+          </div>
+          <select id="domain-filter" class="bg-slate-50 border border-slate-300 rounded px-2.5 py-2 text-xs focus:outline-none">
+            <option value="all">All Banking Domains</option>
+            <option value="Payments" selected>Core Banking & Payments</option>
+            <option value="Retail Assets">Retail Assets & Lending</option>
+            <option value="Treasury">Treasury & Trade Finance</option>
+          </select>
+          <select id="status-gap-filter" class="bg-slate-50 border border-slate-300 rounded px-2.5 py-2 text-xs focus:outline-none">
+            <option value="all">All Coverage Statuses</option>
+            <option value="gap">Coverage Gap: Unmapped Requirements</option>
+            <option value="covered">Full Bidirectional Coverage</option>
+          </select>
+        </div>
+        <div class="text-slate-500 font-medium text-xs flex items-center space-x-2">
+          <span>Showing: <strong id="trace-count-label" class="text-slate-800">4 Requirements</strong></span>
+        </div>
+      </div>
+
+      <!-- Traceability Matrix Grid -->
+      <div class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-left text-xs" id="trace-table">
+            <thead class="bg-slate-50 text-slate-700 font-semibold uppercase text-[11px] tracking-wider">
+              <tr>
+                <th class="py-3 px-4">Req ID & Hierarchy</th>
+                <th class="py-3 px-4">Domain & Tier</th>
+                <th class="py-3 px-4">Mapped Scenarios</th>
+                <th class="py-3 px-4">Execution Run</th>
+                <th class="py-3 px-4">Defects</th>
+                <th class="py-3 px-4">Release State</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100" id="traceability-tbody">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- SCREEN 3: Quality Gate & Release Certification Board -->
+    <!-- ======================================================== -->
+    <section id="screen-quality-gates" class="screen-view space-y-6 hidden" aria-labelledby="screen-3-heading">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <h1 id="screen-3-heading" class="text-slate-900 font-bold tracking-tight">Quality Gate & Release Certification Board</h1>
+          <p class="text-slate-600 mt-1">Enforcing Section 15A Decision Rights Matrix & Hard Sequential Gating (Gate 1 through Gate 6).</p>
+        </div>
+        <div class="flex items-center space-x-3">
+          <span class="text-xs text-slate-500 font-medium">Release Selected:</span>
+          <select id="gate-release-select" class="bg-white border border-slate-300 font-semibold text-xs rounded px-3 py-2 text-slate-800 focus:outline-none shadow-sm">
+            <option value="REL-2025-UPI-4.0">REL-2025-UPI-4.0 (Tier 1 Mission Critical)</option>
+            <option value="REL-2025-IMPS-09">REL-2025-IMPS-09 (Tier 1 - Has Sev-1 Blocker)</option>
+            <option value="REL-2025-LOS-02">REL-2025-LOS-02 (Tier 2 Lending Platform)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Interactive 6-Gate Ribbon -->
+      <div class="bg-white rounded-lg border border-slate-200 p-4 shadow-sm">
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-3" id="gate-step-ribbon">
+          <button class="gate-pill approved p-3 rounded text-left border text-xs transition-all" data-gate="1">
+            <div class="text-[10px] uppercase font-bold text-emerald-800">Stage 1</div>
+            <div class="font-bold text-slate-900 mt-0.5">Gate 1: Req Quality</div>
+            <div class="text-emerald-700 text-[11px] font-medium mt-1">✓ Approved</div>
+          </button>
+          <button class="gate-pill approved p-3 rounded text-left border text-xs transition-all" data-gate="2">
+            <div class="text-[10px] uppercase font-bold text-emerald-800">Stage 2</div>
+            <div class="font-bold text-slate-900 mt-0.5">Gate 2: Test Ready</div>
+            <div class="text-emerald-700 text-[11px] font-medium mt-1">✓ Approved</div>
+          </button>
+          <button class="gate-pill approved p-3 rounded text-left border text-xs transition-all" data-gate="3">
+            <div class="text-[10px] uppercase font-bold text-emerald-800">Stage 3</div>
+            <div class="font-bold text-slate-900 mt-0.5">Gate 3: SIT Exit</div>
+            <div class="text-emerald-700 text-[11px] font-medium mt-1">✓ Approved</div>
+          </button>
+          <button class="gate-pill approved p-3 rounded text-left border text-xs transition-all" data-gate="4">
+            <div class="text-[10px] uppercase font-bold text-emerald-800">Stage 4</div>
+            <div class="font-bold text-slate-900 mt-0.5">Gate 4: UAT Ready</div>
+            <div class="text-emerald-700 text-[11px] font-medium mt-1">✓ Approved</div>
+          </button>
+          <button class="gate-pill current p-3 rounded text-left border-2 border-bank-secondary bg-blue-50 text-xs transition-all" data-gate="5">
+            <div class="text-[10px] uppercase font-bold text-blue-800">Stage 5 (Active)</div>
+            <div class="font-bold text-blue-950 mt-0.5">Gate 5: Release Ready</div>
+            <div class="text-blue-700 text-[11px] font-semibold mt-1" id="gate-5-status-text">Pending Approval</div>
+          </button>
+          <button class="gate-pill pending p-3 rounded text-left border border-slate-200 bg-slate-50 text-xs transition-all" data-gate="6">
+            <div class="text-[10px] uppercase font-bold text-slate-400">Stage 6</div>
+            <div class="font-bold text-slate-600 mt-0.5">Gate 6: Post-Prod</div>
+            <div class="text-slate-400 text-[11px] mt-1">Armed (T-0 Smoke)</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Gate Inspection Detail Container -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left 2 Cols: Checklist and Gating Policies -->
+        <div class="lg:col-span-2 bg-white rounded-lg border border-slate-200 p-6 shadow-sm space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+            <div>
+              <h3 class="font-bold text-slate-900 text-lg" id="selected-gate-title">Gate 5: Release Readiness Certification</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Mandatory Entry Criteria for Production Go-Live Deployment</p>
+            </div>
+            <span class="px-2.5 py-1 text-xs font-bold rounded-md bg-blue-100 text-blue-800 border border-blue-200" id="selected-gate-badge">Sign-off Authority: Bank Program Sponsor</span>
+          </div>
+
+          <!-- Dynamic Blocker Notification -->
+          <div id="gate-blocker-banner" class="hidden p-4 rounded-lg bg-red-50 border border-red-300 text-red-900 text-xs space-y-2">
+            <div class="flex items-center space-x-2 font-bold">
+              <svg class="w-5 h-5 text-red-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              <span>Deployment Blocked: Unresolved Sev-1 defect DEF-7721 violates Section 15A Quality Policy</span>
+            </div>
+            <p class="text-red-800">Tier 1 Mission Critical systems cannot be certified with open Sev-1/2 defects without formal Sponsor Exception Waiver.</p>
+            <div class="pt-1">
+              <button id="btn-request-waiver" class="px-3 py-1 bg-red-700 hover:bg-red-800 text-white rounded font-medium text-xs">Request Sponsor Waiver Exception</button>
+            </div>
+          </div>
+
+          <!-- Mandatory Gate Deliverables Checklist -->
+          <div class="space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Mandatory Exit Criteria Verification</h4>
+            <div class="space-y-2 text-xs" id="gate-checklist-items">
+              <label class="flex items-start space-x-3 p-3 rounded border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" checked disabled class="mt-0.5 rounded text-bank-secondary focus:ring-0">
+                <div class="flex-1">
+                  <span class="font-semibold text-slate-900">100% SIT & Regression Test Execution (Pass Rate &ge; 98.5%)</span>
+                  <p class="text-slate-500 mt-0.5">Current pass rate achieved: 99.4% (1,482/1,491 tests verified)</p>
+                </div>
+                <span class="text-emerald-600 font-bold">Verified</span>
+              </label>
+
+              <label class="flex items-start space-x-3 p-3 rounded border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" checked disabled class="mt-0.5 rounded text-bank-secondary focus:ring-0">
+                <div class="flex-1">
+                  <span class="font-semibold text-slate-900">Zero Open Sev-1 and Sev-2 Defect Mandate</span>
+                  <p class="text-slate-500 mt-0.5" id="checklist-defect-desc">0 open Sev-1/2 defects recorded for release REL-2025-UPI-4.0.</p>
+                </div>
+                <span class="text-emerald-600 font-bold" id="checklist-defect-status">Passed</span>
+              </label>
+
+              <label class="flex items-start space-x-3 p-3 rounded border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" checked disabled class="mt-0.5 rounded text-bank-secondary focus:ring-0">
+                <div class="flex-1">
+                  <span class="font-semibold text-slate-900">Regulatory Partner Simulator Sign-off (NPCI / UIDAI)</span>
+                  <p class="text-slate-500 mt-0.5">All automated API mocks matched ISO 20022 schema with zero contract drift.</p>
+                </div>
+                <span class="text-emerald-600 font-bold">Verified</span>
+              </label>
+
+              <label class="flex items-start space-x-3 p-3 rounded border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" checked disabled class="mt-0.5 rounded text-bank-secondary focus:ring-0">
+                <div class="flex-1">
+                  <span class="font-semibold text-slate-900">WCAG 2.2 Level AA Accessibility Audit Clearance</span>
+                  <p class="text-slate-500 mt-0.5">All payment screens verified with screen-readers and high-contrast compliance.</p>
+                </div>
+                <span class="text-emerald-600 font-bold">Verified</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Action Footer -->
+          <div class="pt-4 border-t border-slate-200 flex items-center justify-between">
+            <div class="text-xs text-slate-500">
+              Decision Authority: <strong class="text-slate-800">Bank Program Sponsor (Avijit Saha)</strong>
+            </div>
+            <div class="flex items-center space-x-3">
+              <button id="btn-reject-gate" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded text-xs transition-colors">Reject Gate</button>
+              <button id="btn-approve-gate-modal" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded text-xs shadow-sm transition-colors flex items-center space-x-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                <span>Approve Gate Transition</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 1 Col: Production Smoke Timer (Gate 6) & Audit Log -->
+        <div class="space-y-6">
+          <!-- Gate 6 Smoke Verification Card -->
+          <div class="bg-white rounded-lg border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-900">Gate 6: Production Smoke</h3>
+              <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-600" id="gate-6-badge">Armed</span>
+            </div>
+            <p class="text-xs text-slate-600">Mandatory automated production smoke verification within 2 hours post-deployment.</p>
+            
+            <div class="p-4 rounded-lg bg-slate-900 text-white text-center space-y-1.5">
+              <div class="text-xs uppercase font-mono tracking-widest text-slate-400">Post-Deploy Countdown</div>
+              <div class="text-2xl font-mono font-bold text-emerald-400" id="gate-6-timer">01:14:32</div>
+              <div class="text-[11px] text-slate-300">REL-2025-UPI-4.0 deployed 45m ago</div>
+            </div>
+
+            <button id="btn-finalize-gate6" class="w-full py-2 px-3 bg-bank-primary hover:bg-bank-hover text-white rounded text-xs font-semibold shadow-sm transition-colors">
+              Upload Smoke Log & Finalize Gate 6
+            </button>
+          </div>
+
+          <!-- Sign-Off Audit Trail -->
+          <div class="bg-white rounded-lg border border-slate-200 p-5 shadow-sm space-y-3">
+            <h4 class="font-bold text-slate-900 text-xs uppercase tracking-wider">Sign-Off Audit Stamp</h4>
+            <div class="space-y-2 text-xs" id="sign-off-history">
+              <div class="p-2.5 rounded bg-slate-50 border border-slate-200 space-y-1">
+                <div class="flex justify-between font-semibold text-slate-800">
+                  <span>Gate 4 (UAT Readiness)</span>
+                  <span class="text-emerald-700">Approved</span>
+                </div>
+                <p class="text-slate-500 text-[11px]">Signer: Priyanka Nair · PIN: ****</p>
+                <p class="text-[10px] font-mono text-slate-400">Hash: 9f8a...c32d (Timestamp: Today 09:14)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- SCREEN 4: Audit & Evidence Management Vault -->
+    <!-- ======================================================== -->
+    <section id="screen-audit-vault" class="screen-view space-y-6 hidden" aria-labelledby="screen-4-heading">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <h1 id="screen-4-heading" class="text-slate-900 font-bold tracking-tight">Audit & Evidence Management Vault</h1>
+          <p class="text-slate-600 mt-1">Cryptographic Tamper-Evident Test Evidence & Statutory Inspection Dossiers.</p>
+        </div>
+        <div class="flex items-center space-x-3">
+          <button id="btn-download-bundle" class="inline-flex items-center space-x-1.5 px-4 py-2 bg-bank-accent hover:bg-red-800 text-white text-xs font-semibold rounded-md shadow-sm transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>Download Tamper-Evident Evidence Package</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Faceted Search & Filters -->
+      <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label for="vault-search-input" class="block font-semibold text-slate-700 mb-1">Execution ID / Release Tag</label>
+            <input type="text" id="vault-search-input" placeholder="e.g. EVD-NPCI-091 or FY25..." class="w-full bg-slate-50 border border-slate-300 rounded px-3 py-2 text-xs focus:ring-2 focus:ring-bank-secondary focus:outline-none">
+          </div>
+          <div>
+            <label for="vault-interface-filter" class="block font-semibold text-slate-700 mb-1">Regulatory Interface</label>
+            <select id="vault-interface-filter" class="w-full bg-slate-50 border border-slate-300 rounded px-2.5 py-2 text-xs focus:outline-none">
+              <option value="all">All Interfaces</option>
+              <option value="NPCI" selected>NPCI (UPI / IMPS / NACH)</option>
+              <option value="SWIFT">SWIFT / Cross Border Payments</option>
+              <option value="UIDAI">UIDAI (Aadhaar e-KYC)</option>
+              <option value="RBI-CBS">RBI Core Gateway</option>
+            </select>
+          </div>
+          <div>
+            <label for="vault-cycle-filter" class="block font-semibold text-slate-700 mb-1">Release Cycle</label>
+            <select id="vault-cycle-filter" class="w-full bg-slate-50 border border-slate-300 rounded px-2.5 py-2 text-xs focus:outline-none">
+              <option value="all">All Cycles</option>
+              <option value="FY25-Q1" selected>FY25-Q1 (Current)</option>
+              <option value="FY24-Q4">FY24-Q4</option>
+            </select>
+          </div>
+          <div>
+            <label for="vault-retention-filter" class="block font-semibold text-slate-700 mb-1">Retention Compliance</label>
+            <select id="vault-retention-filter" class="w-full bg-slate-50 border border-slate-300 rounded px-2.5 py-2 text-xs focus:outline-none">
+              <option value="all">All (8-Year Statutory)</option>
+              <option value="rbi">RBI IT Governance Class A</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+          <span class="text-xs text-slate-500">Inspection SLA Target: <strong class="text-emerald-700">Immediate (< 2s retrieval)</strong></span>
+          <button id="btn-search-vault" class="px-4 py-1.5 bg-bank-primary hover:bg-bank-hover text-white font-semibold rounded text-xs transition-colors">Search Evidence Vault</button>
+        </div>
+      </div>
+
+      <!-- Evidence Package Table -->
+      <div class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900 text-sm">Immutable Test Execution Artifacts</h3>
+          <div class="flex items-center space-x-2 text-xs text-slate-500">
+            <input type="checkbox" id="select-all-vault" class="rounded text-bank-secondary">
+            <label for="select-all-vault" class="font-medium cursor-pointer">Select All for Inspection Export</label>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-left text-xs" id="vault-table">
+            <thead class="bg-slate-50 text-slate-700 font-semibold uppercase text-[11px] tracking-wider">
+              <tr>
+                <th class="py-3 px-3 w-10"></th>
+                <th class="py-3 px-3">Evidence ID</th>
+                <th class="py-3 px-3">Artifact Type</th>
+                <th class="py-3 px-3">Interface / Release</th>
+                <th class="py-3 px-3">Sign-off Owner</th>
+                <th class="py-3 px-3">SHA-256 Checksum</th>
+                <th class="py-3 px-3 text-right">Integrity Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100" id="vault-tbody">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Audit Access Trail Log Stream -->
+      <div class="bg-white rounded-lg border border-slate-200 p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+          <h4 class="font-bold text-slate-900 text-xs uppercase tracking-wider">Evidence Access & Inspection Audit Trail</h4>
+          <span class="text-[11px] text-slate-500 font-mono">Tamper-Resistant Append-Only Log</span>
+        </div>
+        <div class="space-y-2 text-xs text-slate-600 font-mono" id="vault-audit-trail-list">
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 flex justify-between">
+            <span>[2025-05-18 10:45:12 IST] <strong>Rajesh Sen (Auditor)</strong> queried NPCI interface artifacts for FY25-Q1 inspection.</span>
+            <span class="text-emerald-700 font-semibold">AUTH-OK</span>
+          </div>
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 flex justify-between">
+            <span>[2025-05-18 09:20:00 IST] <strong>System Vault</strong> executed automated SHA-256 integrity verification across 1,482 records.</span>
+            <span class="text-emerald-700 font-semibold">100% MATCH</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- MODALS & ACCESSIBLE DIALOGS -->
+  <!-- ======================================================== -->
+
+  <!-- MODAL 1: Document Ingestion & AI Test Generator -->
+  <div id="modal-ingest" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-ingest-title">
+    <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full overflow-hidden border border-slate-300">
+      <div class="px-6 py-4 bg-bank-primary text-white flex justify-between items-center">
+        <div class="flex items-center space-x-2">
+          <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <h3 id="modal-ingest-title" class="font-bold text-base">AI-Assisted Requirement Ingestion & Test Design</h3>
+        </div>
+        <button class="text-slate-300 hover:text-white close-modal-btn" aria-label="Close Ingestion Modal">&times;</button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <p class="text-xs text-slate-600">Ingests BRD/FSD specifications and generates test scenarios with boundary conditions. Mandatory human approval required before repository commit.</p>
+
+        <!-- Upload Area -->
+        <div class="border-2 border-dashed border-slate-300 rounded-lg p-5 text-center space-y-2 hover:border-bank-secondary bg-slate-50 transition-colors" id="dropzone-area">
+          <svg class="w-8 h-8 text-slate-400 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+          <div class="text-xs text-slate-600">
+            <label for="file-upload-input" class="font-bold text-bank-secondary hover:underline cursor-pointer">Choose document file</label> or drag and drop here
+          </div>
+          <p class="text-[11px] text-slate-400">Allowed: PDF, DOCX, ALM XML/JSON up to 25MB</p>
+          <input type="file" id="file-upload-input" class="hidden" accept=".pdf,.docx,.xml,.json,.exe">
+          <div id="selected-file-label" class="text-xs font-semibold text-slate-800 pt-1"></div>
+        </div>
+
+        <!-- Inline File Validation Alert -->
+        <div id="ingest-file-error" class="hidden p-3 rounded bg-red-50 border border-red-200 text-red-700 text-xs font-medium" role="alert"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div>
+            <label for="ingest-domain" class="block font-semibold text-slate-700 mb-1">Target Banking Domain</label>
+            <select id="ingest-domain" class="w-full bg-slate-50 border border-slate-300 rounded px-2.5 py-2">
+              <option value="Retail Assets">Retail Assets & Lending</option>
+              <option value="Payments">Core Banking & Payments</option>
+              <option value="Trade Finance">Trade Finance & Treasury</option>
+            </select>
+          </div>
+          <div>
+            <label for="ingest-tier" class="block font-semibold text-slate-700 mb-1">System Criticality Tier</label>
+            <select id="ingest-tier" class="w-full bg-slate-50 border border-slate-300 rounded px-2.5 py-2">
+              <option value="Tier 1 Mission Critical">Tier 1 Mission Critical</option>
+              <option value="Tier 2 Business Critical">Tier 2 Business Critical</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- AI Scenario Review Box (Initially Hidden until generated) -->
+        <div id="ai-generated-results" class="hidden space-y-3 pt-3 border-t border-slate-200">
+          <div class="flex justify-between items-center">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">AI Candidate Scenarios (Pending Human Verification)</h4>
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800" id="ai-confidence-pill">Confidence: 94%</span>
+          </div>
+
+          <div class="p-3 bg-slate-50 rounded border border-slate-200 text-xs space-y-2" id="ai-scenario-card">
+            <div class="flex justify-between items-start">
+              <span class="font-mono font-bold text-slate-900">Scenario SC-AI-010</span>
+              <span class="px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded font-semibold text-[10px]">Pending Review</span>
+            </div>
+            <p class="font-medium text-slate-800">Verify automated CIBIL credit score pull fails over to offline score simulation when bureau endpoint returns HTTP 503.</p>
+            <div class="text-[11px] text-slate-600 bg-white p-2 rounded border border-slate-200">
+              <strong>Boundary Condition:</strong> Bureau latency &gt; 8000ms. Synthetic test payload with masked PAN <code>ABCDE1234F</code>.
+            </div>
+            <div class="flex justify-end space-x-2 pt-2">
+              <button id="btn-reject-scenario" class="px-2.5 py-1 text-red-700 border border-red-300 rounded hover:bg-red-50 font-medium text-xs">Reject Scenario</button>
+              <button id="btn-approve-scenario" class="px-3 py-1 bg-emerald-600 text-white rounded hover:bg-emerald-700 font-semibold text-xs">Approve & Commit to Repository</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-3 bg-slate-100 flex justify-end space-x-3 border-t border-slate-200">
+        <button class="px-4 py-2 border border-slate-300 text-slate-700 rounded text-xs font-semibold hover:bg-slate-200 close-modal-btn">Cancel</button>
+        <button id="btn-run-ai-generator" class="px-4 py-2 bg-bank-primary text-white rounded text-xs font-semibold hover:bg-bank-hover transition-colors shadow-sm">
+          Run AI Test Scenario Generator
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Gate Sign-off PIN & Rationale Modal -->
+  <div id="modal-gate-pin" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-pin-title">
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full overflow-hidden border border-slate-300">
+      <div class="px-5 py-3.5 bg-bank-primary text-white flex justify-between items-center">
+        <h3 id="modal-pin-title" class="font-bold text-sm">Digital Release Gate Sign-Off</h3>
+        <button class="text-slate-300 hover:text-white close-pin-modal-btn" aria-label="Close Pin Modal">&times;</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <p class="text-slate-600">You are executing a formal release governance transition for <strong>REL-2025-UPI-4.0 (Gate 5)</strong>. A cryptographic hash stamp will be written to the tamper-evident vault.</p>
+        <div>
+          <label for="signoff-rationale" class="block font-semibold text-slate-700 mb-1">Decision Rationale *</label>
+          <textarea id="signoff-rationale" rows="2" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-xs focus:ring-2 focus:ring-bank-secondary focus:outline-none" placeholder="e.g. All SIT/UAT criteria met. Performance benchmarks validated."></textarea>
+        </div>
+        <div>
+          <label for="signoff-pin" class="block font-semibold text-slate-700 mb-1">Enter Digital Sign-Off PIN (4-Digits) *</label>
+          <input type="password" id="signoff-pin" maxlength="4" placeholder="••••" class="w-32 bg-slate-50 border border-slate-300 rounded px-3 py-2 text-center text-sm font-mono tracking-widest focus:ring-2 focus:ring-bank-secondary focus:outline-none">
+        </div>
+        <div id="pin-error" class="hidden text-red-600 font-semibold"></div>
+      </div>
+      <div class="px-5 py-3 bg-slate-100 flex justify-end space-x-2 border-t border-slate-200">
+        <button class="px-3 py-1.5 border border-slate-300 text-slate-700 rounded text-xs font-medium hover:bg-slate-200 close-pin-modal-btn">Cancel</button>
+        <button id="btn-confirm-signoff" class="px-4 py-1.5 bg-emerald-600 text-white rounded text-xs font-bold hover:bg-emerald-700">Authorize Gate Transition</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Quick Log Defect with Evidence Requirement -->
+  <div id="modal-defect" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-defect-title">
+    <div class="bg-white rounded-lg shadow-xl max-w-lg w-full overflow-hidden border border-slate-300">
+      <div class="px-5 py-3.5 bg-red-800 text-white flex justify-between items-center">
+        <h3 id="modal-defect-title" class="font-bold text-sm">Log Defect & Initialize SLA Countdown</h3>
+        <button class="text-red-200 hover:text-white close-defect-modal-btn" aria-label="Close Defect Modal">&times;</button>
+      </div>
+      <form id="defect-form" class="p-5 space-y-3.5 text-xs">
+        <div>
+          <label for="defect-title-input" class="block font-semibold text-slate-700 mb-1">Defect Summary *</label>
+          <input type="text" id="defect-title-input" class="w-full bg-slate-50 border border-slate-300 rounded px-3 py-2 text-xs focus:ring-2 focus:ring-red-500 focus:outline-none" placeholder="e.g. NPCI Switch Timeout on UPI 2.0 P2M Payments">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="defect-severity-select" class="block font-semibold text-slate-700 mb-1">Severity *</label>
+            <select id="defect-severity-select" class="w-full bg-slate-50 border border-slate-300 rounded px-2.5 py-2">
+              <option value="Sev-1 Critical">Sev-1 Critical (30-min SLA)</option>
+              <option value="Sev-2 High">Sev-2 High (4-hour SLA)</option>
+              <option value="Sev-3 Medium">Sev-3 Medium</option>
+            </select>
+          </div>
+          <div>
+            <label for="defect-domain-select" class="block font-semibold text-slate-700 mb-1">Banking Domain *</label>
+            <select id="defect-domain-select" class="w-full bg-slate-50 border border-slate-300 rounded px-2.5 py-2">
+              <option value="Payments">Core Banking & Payments</option>
+              <option value="Retail Assets">Retail Assets & Lending</option>
+              <option value="Treasury">Trade Finance & Treasury</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="defect-file-input" class="block font-semibold text-slate-700 mb-1">Mandatory Diagnostic Evidence (Payload / Logs / Screenshots) *</label>
+          <input type="file" id="defect-file-input" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300">
+          <p class="text-[11px] text-slate-400 mt-0.5">Mandatory for Sev-1 & Sev-2 to guarantee zero diagnostic turnaround latency.</p>
+        </div>
+        <div id="defect-error-msg" class="hidden p-2 rounded bg-red-50 text-red-700 border border-red-200 font-semibold"></div>
+        <div class="pt-2 flex justify-end space-x-2 border-t border-slate-200">
+          <button type="button" class="px-3 py-1.5 border border-slate-300 text-slate-700 rounded text-xs font-medium hover:bg-slate-200 close-defect-modal-btn">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 bg-red-600 text-white rounded text-xs font-bold hover:bg-red-700">Submit Defect</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none" aria-live="assertive"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
